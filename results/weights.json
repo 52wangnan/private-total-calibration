@@ -1,0 +1,182 @@
+{
+ "survey": {
+  "moderate": {
+   "noisy counts": {
+    "largest": 1.10360357671631,
+    "quantile": 1.10360357671631,
+    "effective": 0.9993549261015084
+   },
+   "finer noisy counts": {
+    "largest": 1.427151182188242,
+    "quantile": 1.2087274979099498,
+    "effective": 0.9974720665143607
+   },
+   "PTC": {
+    "largest": 1.2405087876210752,
+    "quantile": 1.162590946910285,
+    "effective": 0.9987899877609623
+   }
+  },
+  "strong": {
+   "noisy counts": {
+    "largest": 1.769941861743892,
+    "quantile": 1.769941861743892,
+    "effective": 0.9561348629133268
+   },
+   "finer noisy counts": {
+    "largest": 4.732836955975135,
+    "quantile": 3.2424985446976016,
+    "effective": 0.8888992935153391
+   },
+   "PTC": {
+    "largest": 4.592251340496566,
+    "quantile": 2.768313819977716,
+    "effective": 0.915345736538806
+   }
+  }
+ },
+ "rand": {
+  "moderate": {
+   "noisy counts": {
+    "largest": 1.141286812827682,
+    "quantile": 1.127322060782387,
+    "effective": 0.9992815560529337
+   },
+   "finer noisy counts": {
+    "largest": 4.2804653811504165,
+    "quantile": 1.29054173127236,
+    "effective": 0.9888805079077159
+   },
+   "PTC": {
+    "largest": 1.3067248109848868,
+    "quantile": 1.1941684830177894,
+    "effective": 0.9981953733415165
+   }
+  },
+  "strong": {
+   "noisy counts": {
+    "largest": 2.1824706750416043,
+    "quantile": 2.1598104194599514,
+    "effective": 0.9613311459654748
+   },
+   "finer noisy counts": {
+    "largest": 5.789286766531057,
+    "quantile": 3.3058240293127676,
+    "effective": 0.9110018346992799
+   },
+   "PTC": {
+    "largest": 3.524512303690005,
+    "quantile": 2.540297655423286,
+    "effective": 0.9435429959749382
+   }
+  }
+ },
+ "ppi": {
+  "moderate": {
+   "noisy counts": {
+    "largest": 1.102309154819092,
+    "quantile": 1.102309154819092,
+    "effective": 0.9996016167470623
+   },
+   "finer noisy counts": {
+    "largest": 1.2048374099723487,
+    "quantile": 1.1677504464228057,
+    "effective": 0.9990665108896641
+   },
+   "PTC": {
+    "largest": 1.1933311333698147,
+    "quantile": 1.1362180265195607,
+    "effective": 0.9993401655580156
+   }
+  },
+  "strong": {
+   "noisy counts": {
+    "largest": 1.749887101761108,
+    "quantile": 1.749887101761108,
+    "effective": 0.9731533836441828
+   },
+   "finer noisy counts": {
+    "largest": 4.798274664213606,
+    "quantile": 2.333847396744735,
+    "effective": 0.9259167305592841
+   },
+   "PTC": {
+    "largest": 5.370100675630206,
+    "quantile": 2.3711718254665404,
+    "effective": 0.951485779212535
+   }
+  }
+ },
+ "albumin": {
+  "moderate": {
+   "noisy counts": {
+    "largest": 1.1365004103286207,
+    "quantile": 1.1288590968315504,
+    "effective": 0.999655526274682
+   },
+   "finer noisy counts": {
+    "largest": 1.9221746063109237,
+    "quantile": 1.2116481817237912,
+    "effective": 0.9979424214273374
+   },
+   "PTC": {
+    "largest": 1.2576912938496245,
+    "quantile": 1.1558813681699858,
+    "effective": 0.9993148792199049
+   }
+  },
+  "strong": {
+   "noisy counts": {
+    "largest": 2.093059754693269,
+    "quantile": 2.087041011327077,
+    "effective": 0.9823168378780123
+   },
+   "finer noisy counts": {
+    "largest": 8.345674126683617,
+    "quantile": 2.2045483853173957,
+    "effective": 0.9345646068980313
+   },
+   "PTC": {
+    "largest": 3.385529255884792,
+    "quantile": 2.1008275901336404,
+    "effective": 0.9665360357799411
+   }
+  }
+ },
+ "eicu": {
+  "moderate": {
+   "noisy counts": {
+    "largest": 1.1541084756788496,
+    "quantile": 1.1541084756788496,
+    "effective": 0.9993764488782038
+   },
+   "finer noisy counts": {
+    "largest": 1.2792014088655574,
+    "quantile": 1.1495736305531665,
+    "effective": 0.9992940027940473
+   },
+   "PTC": {
+    "largest": 1.230987529394216,
+    "quantile": 1.1513060940739068,
+    "effective": 0.9993079670258961
+   }
+  },
+  "strong": {
+   "noisy counts": {
+    "largest": 4.620186762698596,
+    "quantile": 2.5430497027218593,
+    "effective": 0.925466424782629
+   },
+   "finer noisy counts": {
+    "largest": 9.55888595051469,
+    "quantile": 2.5906447647271733,
+    "effective": 0.9182173246968215
+   },
+   "PTC": {
+    "largest": 8.720483581047638,
+    "quantile": 2.602811977692465,
+    "effective": 0.9202303750490891
+   }
+  }
+ }
+}

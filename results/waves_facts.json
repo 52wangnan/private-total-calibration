@@ -1,0 +1,367 @@
+{
+ "survey": {
+  "names": [
+   "difference",
+   "difference, religious women",
+   "difference, other women",
+   "prevalence",
+   "difference in frequent affairs",
+   "difference, skilled occupation",
+   "prevalence, skilled occupation",
+   "prevalence, two or more children",
+   "log odds ratio, marriage rating",
+   "log odds ratio, religiousness",
+   "log odds ratio, years married",
+   "log odds ratio, skilled occupation"
+  ],
+  "kinds": [
+   "planned",
+   "planned",
+   "planned",
+   "planned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned"
+  ],
+  "bias": [
+   7.343662889096884e-14,
+   -4.014767941858049e-14,
+   1.427169509380322e-13,
+   -1.705565831242171e-13,
+   -0.012403486171786104,
+   -0.16847484931549586,
+   -0.12063350585911523,
+   0.02891346926935944,
+   -2.5567114285500847,
+   0.11732208750558175,
+   0.11359806966299488,
+   0.11368279927044905
+  ],
+  "whole": [
+   1.199464938552491e-13,
+   1.1314346017963593e-13,
+   6.116440754487094e-14,
+   -1.4213048593684758e-13,
+   -0.0971981986725095,
+   -0.02110088762646589,
+   0.010637254978880831,
+   -0.011632812297123804,
+   0.227749019149225,
+   -0.04814425570167402,
+   -0.035937754792682124,
+   0.0032630816169271276
+  ],
+  "reps": 100,
+  "few": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "lost": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "rand": {
+  "names": [
+   "effect",
+   "effect on frequent visits, children",
+   "effect on frequent visits, adults",
+   "mean visits",
+   "effect, women and girls",
+   "effect, physical limitation",
+   "effect on hospital stays",
+   "effect on high spending",
+   "share with high spending",
+   "log rate ratio, female",
+   "log rate ratio, income",
+   "log rate ratio, treatment"
+  ],
+  "kinds": [
+   "planned",
+   "planned",
+   "planned",
+   "planned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned"
+  ],
+  "bias": [
+   1.74328841778538e-07,
+   -3.457269374608907e-14,
+   -3.992576107605918e-14,
+   3.639573714753468e-07,
+   -0.13240463602357772,
+   -0.3638921453537669,
+   -0.34370491435528994,
+   -0.11430102647928933,
+   0.37168403953356616,
+   -0.46242838196374914,
+   0.38398402817249405,
+   0.20804056085897776
+  ],
+  "whole": [
+   7.195453305726845e-08,
+   3.180687824640194e-14,
+   2.4569699123728728e-14,
+   1.4527789318121248e-07,
+   -0.023806776544208156,
+   -0.026871543642610962,
+   -0.11615913458536492,
+   -0.07749997819445006,
+   0.0979119314312814,
+   -0.10534494486912252,
+   -0.014904681830845916,
+   -0.06667789761543089
+  ],
+  "reps": 100,
+  "few": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "lost": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "ppi": {
+  "names": [
+   "difference in mortality",
+   "difference in mortality, age 70 and over",
+   "mortality",
+   "discharge to a care facility",
+   "adjusted effect",
+   "adjusted effect, men",
+   "adjusted effect on death in hospital",
+   "adjusted effect on readmission",
+   "mortality, prior cancer",
+   "log odds ratio, haemoglobin",
+   "log odds ratio, prior cancer",
+   "log odds ratio, male"
+  ],
+  "kinds": [
+   "planned",
+   "planned",
+   "planned",
+   "planned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned"
+  ],
+  "bias": [
+   0.0,
+   2.8174243015248544e-14,
+   0.0,
+   1.6845026977258437e-13,
+   0.024459126157780627,
+   -0.13423603154911223,
+   -0.019365363706185638,
+   -0.39810441725605583,
+   -0.08330438052871289,
+   0.2495540245767252,
+   -0.20364575743725646,
+   -0.015911946406324273
+  ],
+  "whole": [
+   3.572788991493841e-14,
+   5.1652778861288993e-14,
+   -2.727294987651335e-14,
+   1.5313660888416762e-13,
+   -0.06168825445904273,
+   -0.06379218785066268,
+   -0.06366986125646973,
+   -0.06488648378528664,
+   -0.06442900328384213,
+   0.04911548620384942,
+   -0.14601504480290847,
+   -0.015915201597437603
+  ],
+  "reps": 100,
+  "few": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "lost": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "albumin": {
+  "names": [
+   "difference in mortality",
+   "difference in mortality, age 70 and over",
+   "mortality",
+   "discharge to a care facility",
+   "adjusted effect",
+   "adjusted effect, men",
+   "adjusted effect on death in hospital",
+   "adjusted effect on readmission",
+   "mortality, prior cancer",
+   "log odds ratio, haemoglobin",
+   "log odds ratio, prior cancer",
+   "log odds ratio, male"
+  ],
+  "kinds": [
+   "planned",
+   "planned",
+   "planned",
+   "planned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned"
+  ],
+  "bias": [
+   -3.002837579660704e-14,
+   -1.9335738643624033e-14,
+   1.6803402186961933e-13,
+   5.746937936560425e-14,
+   -0.019442030985121334,
+   -0.20102715325553835,
+   -0.08951948191623518,
+   -0.04198413344316869,
+   -0.16871114715313534,
+   0.004126796878558858,
+   0.20829592228184354,
+   -0.14485521678903138
+  ],
+  "whole": [
+   -1.501418789830352e-14,
+   2.416967330453004e-15,
+   4.582746050989618e-14,
+   1.2930610357260958e-13,
+   0.02263602716974308,
+   -0.03061417122307128,
+   0.006474055755757267,
+   -0.003787145313479257,
+   -0.04698513709624816,
+   0.001661551673376143,
+   0.08809392295808109,
+   -0.048551100430567665
+  ],
+  "reps": 100,
+  "few": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "lost": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "eicu": {
+  "names": [
+   "SMR",
+   "SMR, teaching hospitals",
+   "SMR, other hospitals",
+   "mortality",
+   "SMR, women",
+   "SMR, medical units",
+   "SMR, Black patients",
+   "SMR, diabetes",
+   "unit mortality",
+   "stay over three days",
+   "slope of the predicted risk",
+   "log odds ratio, female"
+  ],
+  "kinds": [
+   "planned",
+   "planned",
+   "planned",
+   "planned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned",
+   "unplanned"
+  ],
+  "bias": [
+   -3.0760294732707264e-07,
+   -3.0870462304605736e-07,
+   -1.6727629237973622e-07,
+   -1.7957758095822905e-13,
+   0.22611414254887616,
+   0.0016292577052643533,
+   -0.3647247003727714,
+   -0.3617924595900449,
+   -1.5071426711720539e-13,
+   -0.10620470710472549,
+   -3.0461753284017394,
+   0.34991634352456524
+  ],
+  "whole": [
+   -1.4232032349983692e-06,
+   -3.469455621022759e-07,
+   -1.468818938928504e-06,
+   3.2650469265132555e-14,
+   0.05953158175374136,
+   0.001997332634508005,
+   -0.11183329227786075,
+   -0.07590488330871757,
+   2.0095235615627385e-14,
+   -0.0825922739246305,
+   -0.9475426950989684,
+   0.09207289924771589
+  ],
+  "reps": 100,
+  "few": [
+   0,
+   0,
+   0,
+   0,
+   8
+  ],
+  "lost": [
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ }
+}

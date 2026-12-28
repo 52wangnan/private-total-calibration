@@ -8,6 +8,8 @@ from leaving import probabilities
 from methods import storage, weigh, deviation
 from predict import limit_weights
 from ptc import noise_multiplier, complete
+SCENARIOS = (("moderate", "moderate", .05, 1.), ("strong", "strong", .15, 1.),
+    ("stronger", "strong", .15, 1.5))
 
 
 def missing_term(s, cohorts=4):
@@ -35,14 +37,15 @@ def missing_term(s, cohorts=4):
 
 def first_factor(s):
     """First factor of the bound in Theorem 3(b), the root mean square of s w* - 1 over the people who can
-    request erasure, for both scenarios; for comparison with equal weights instead of w*."""
+    request erasure, for both scenarios and for the 15% scenario with 1.5 times the strength of the
+    influences; for comparison with equal weights instead of w*."""
     a = storage("PTC", s)
     can = s.R["alive"] > .5
     D = {}
-    for rule, q in (("moderate", .05), ("strong", .15)):
-        stay = 1-probabilities(s, rule, q)
+    for name, rule, q, strength in SCENARIOS:
+        stay = 1-probabilities(s, rule, q, strength)
         w = limit_weights(a, stay, 1e-6)[0]
-        D[rule] = dict(weights=float(np.sqrt(((stay*w-1)[can]**2).mean())),
+        D[name] = dict(weights=float(np.sqrt(((stay*w-1)[can]**2).mean())),
             without=float(np.sqrt(((stay/stay[can].mean()-1)[can]**2).mean())))
     return D
 
@@ -61,9 +64,9 @@ if __name__ == "__main__":
             e, p = f(s.R, one)[:2]
             rows.append((nm, kind, float(e), float(np.sqrt((p**2).mean()/s.n))))
         leave = {}
-        for rule, q in (("moderate", .05), ("strong", .15)):
-            p = probabilities(s, rule, q)
-            leave[rule] = dict(all=p.mean(), living=p[a].mean(), both=p[o & t].mean(),
+        for name, rule, q, strength in SCENARIOS:
+            p = probabilities(s, rule, q, strength)
+            leave[name] = dict(all=p.mean(), living=p[a].mean(), both=p[o & t].mean(),
                 others=p[a & ~(o & t)].mean(), largest=p.max(), outcome=p[o].mean(),
                 no_outcome=p[a & ~o].mean())
         # share of the influence function that the stored features explain among the people who can request

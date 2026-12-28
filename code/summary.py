@@ -612,6 +612,46 @@ def when_needed():
 
 
 @part
+def stronger_influences():
+    """The 15% scenario with 0, 0.5 and 1.5 times its strength, compared with the runs of the scenario itself
+    that have the same seeds."""
+    X = {g: [run("standard", s, "all") if g == 1 else run("strength", s, f"{g:g}") for s in STUDIES]
+        for g in (0, .5, 1, 1.5)}
+    d = lambda m, g=1.5: pool(X[g], m)
+    records = np.concatenate([x.kinds for x in X[1.5]]) == RECORDS
+
+    def parts(g):
+        """Mean squared deviation of PTC in squared standard errors, and the part of the bias in it, for the
+        results that need the remaining records."""
+        q = [((x.E[:, x.position[PTC], :, 0]-x.E[:, 0, :, 0])/np.sqrt((x.D[:, 0]**2).mean(0)))[:,
+            x.kinds == RECORDS] for x in X[g]]
+        return np.concatenate([(v**2).mean(0) for v in q]), np.concatenate(
+            [np.maximum(v.mean(0)**2-v.var(0, ddof=1)/len(v), 0) for v in q])
+
+    a, b = parts(1), parts(1.5)
+    share = lambda p: pc((p[1]/p[0]).mean())
+    means = [d(m).mean() for m in (PTC, CLASSES, COUNTS, NONE)]
+    assert len(d(PTC)) == 60 and len(a[0]) == 40 and all(above(d(PTC, g)) == 0
+        for g in (0, .5, 1)) and above(d(PTC)) == above(d(PTC)[records]) == 11 and means[0] == min(means)
+    # mainly random error; the form of the weights fits less well
+    assert (b[0]-b[1]).mean()-(a[0]-a[1]).mean() > b[1].mean()-a[1].mean() and all(
+        F[s]["factor"]["stronger"]["weights"] > 1.5*F[s]["factor"][FIFTEEN]["weights"] for s in STUDIES)
+    part_of = lambda k: span([100*F[s]["leave"][k]["both"] for s in STUDIES], f0)
+    cover = lambda r, k: pc(np.concatenate([getattr(x, k)[PTC] for x in r]).mean())
+    assert cover(X[1.5], "cover") == cover(main(FIFTEEN), "cover")
+    say("supplement",
+        r"With 1.5 times the strength, @ to @\% of the treated people with the outcome request erasure, instead of @ to @\%.", *part_of("stronger"), *part_of(FIFTEEN))
+    say("supplement",
+        r"PTC then left @ of the 60 results above one SE, compared with @ with the counts by severity class, @ with the counts only and @ without a correction.", *[above(d(m)) for m in (PTC, CLASSES, COUNTS, NONE)])
+    say("supplement",
+        r"Its mean deviation was still the smallest, with @~SE compared with @, @ and @~SE, and its largest deviation was @~SE.", *map(f2, means), f2(d(PTC).max()))
+    say("supplement",
+        r"On average over the 40 results that need the remaining records, bias made up @\% of the mean squared deviation, compared with @\% in the 15\% scenario.", share(b), share(a))
+    say("supplement",
+        r"contained it in @\% instead of @\% of the replicates on average over all 60 results, whereas those for the population value kept a coverage of @\%", cover(X[1.5], "original"), cover(main(FIFTEEN), "original"), cover(X[1.5], "cover"))
+
+
+@part
 def printed_as_one():
     """The only entries of the tables with all 60 results that are printed as 1.00: one is counted as above
     one standard error, the other is not."""

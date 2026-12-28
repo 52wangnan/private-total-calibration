@@ -103,6 +103,7 @@ contain tables of their own (see `run_attack.py`, `run_risk.py` and `run_tradeof
 | `histograms`, `both`, `cells_*.json` | histograms, and cells of both covariates, for two of the reasons | Section S6 |
 | `check`, `check_long`, `weaker` | check totals; 5,000 replicates under random erasure; weaker influence of the variable that was not stored | Tables 5, S9 and S10, Section S6 |
 | `standard`, `eps`, `size`, `stored` | privacy parameter, size of the data and number of covariates | Fig. 4, Table S7 |
+| `strength` | the 15% scenario with influences on erasure that are 0, 0.5 and 1.5 times as strong | Section S7 |
 | `waves` | rounds after which all erasures together follow the 15% scenario | Fig. 4, Section S7 |
 | `waves_each`, `waves_true` | rounds that all have the reasons of the scenario; weights with the true probabilities | Figs. 5 and S2, Section S7 |
 | `recorded` | recorded departures from the RAND health insurance experiment | Table S11 |
@@ -112,11 +113,6 @@ contain tables of their own (see `run_attack.py`, `run_risk.py` and `run_tradeof
 | `facts.json` | facts about the data sets | Tables 3, B.1 and B.2 |
 | `prediction.json`, `sweeps_*.json` | predictions of Theorem 3 | Figs. 4 and S3, Section S5 |
 | `weights.json`, `waves_facts.json` | size of the weights; causes of the error after ten rounds | Sections S3 and S7 |
-
-The runs in `strength` are not reported in the paper. They repeat the 15% scenario with influences on erasure that are 0,
-0.5 and 1.5 times as strong. With 0 and 0.5, none of the 60 results of PTC typically deviated from the original one by more
-than one standard error. With 1.5, 11 results did, compared with 18 with the noisy counts alone and 49 without a
-correction.
 
 ## Reproducing the paper
 

@@ -8,13 +8,39 @@ blocks only."""
 import sys, json, os, numpy as np
 import studies as st
 from leaving import probabilities
-from ptc import noise_multiplier, newton
+from ptc import noise_multiplier
 from methods import storage, deviation
 
 
+def newton(A, b, pen, l, s=1.):
+    """min over l of sum(s exp(A l)) - l'b + l'diag(pen)l/2, a convex problem."""
+
+    def value(m):
+        return (s*np.exp(np.minimum(A@m, 30))).sum()-m@b+.5*(pen*m*m).sum()
+
+    f = value(l)
+    for _ in range(100):
+        w = s*np.exp(np.minimum(A@l, 30))
+        g = A.T@w-b+pen*l
+        H = (A*w[:, None]).T@A
+        H.flat[::len(l)+1] += pen+1e-9
+        p = np.linalg.solve(H, g)
+        dec = g@p
+        if dec < 1e-10*max(1., abs(f)):
+            break
+        a = 1.
+        while a > 1e-8:
+            v = value(l-a*p)
+            if v <= f-1e-4*a*dec:
+                break
+            a /= 2
+        l, f = l-a*p, v
+    return l
+
+
 def limit_weights(a, stay, tau):
-    """Weights in large data and, block by block, the records, their features, the second moments and the
-    places of the covariates."""
+    """Weights in large data and, block by block, the records, their features, the second moments (with the
+    odds) and the places of the covariates."""
     w = np.ones(len(stay))
     B = []
     for b in range(a.nblock):
@@ -23,13 +49,15 @@ def limit_weights(a, stay, tau):
             continue
         c = np.unique(a.cell[i])
         A = np.concatenate([(a.cell[i][:, None] == c[None, :])*1., a.G[i]], 1)
-        goal = A.sum(0)
+        goal = A.T@(1-stay[i])
+        goal[:len(c)] = np.maximum(goal[:len(c)], 1e-6)
         l = np.zeros(A.shape[1])
         l[:len(c)] = np.log(goal[:len(c)]/np.maximum(A[:, :len(c)].T@stay[i], 1e-9))
         P = np.r_[np.zeros(len(c)), np.ones(a.G.shape[1])]
         l = newton(A, goal, P*max(tau, 1e-6), l, stay[i])
-        w[i] = np.exp(np.minimum(A@l, 30))
-        B.append((i, A, (A*(stay[i]*w[i])[:, None]).T@A, P))
+        v = np.exp(np.minimum(A@l, 30))
+        w[i] = 1+v
+        B.append((i, A, (A*(stay[i]*v)[:, None]).T@A, P))
     return w, B
 
 
@@ -53,7 +81,7 @@ def predict(s, prob, stores, eps=1., n=None, delta=1e-6):
     out = {}
     for m, a in stores.items():
         # tau: ridge penalty for a population of N people that stand for n
-        sg = 0. if a is None else deviation(a, eps, z)
+        sg = 0. if a is None else deviation(a, z)
         tau = sg*sg*N/n
         w, B = (one, []) if a is None else limit_weights(a, stay, tau)
         v = stay*w
@@ -109,8 +137,8 @@ SHARE = {"moderate": .05, "strong": .15, **{r: .1 for r in ("random", "age and s
 if __name__ == "__main__":
     out, names = sys.argv[1], sys.argv[2:]
     D = {}
-    M = ("covariate weights", "exact counts", "noisy counts", "finer noisy counts", "published tables",
-        "single totals", "PTC", "PTC without noise")
+    M = ("covariate weights", "exact counts", "counts only", "counts with severity classes",
+        "published tables", "single totals", "expected covariates", "expected covariates without noise")
     for name in names:
         s = st.LOAD[name]()
         A = {"remaining records": None, **{m: storage(m, s) for m in M}}

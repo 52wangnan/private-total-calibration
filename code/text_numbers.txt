@@ -1,0 +1,139 @@
+Abstract
+--------
+In five data sets with simulated requests by 15% of the people, partly for an unexpected reason, <<over(UNEXPECTED, NONE)>> of 60 results deviated by more than one standard error without a correction and <<over(UNEXPECTED, PTC)>> with PTC.
+Its intervals contained the original result in <<pc(cover(UNEXPECTED, PTC, 2.).mean())>>% of cases.
+
+Introduction and related work
+-----------------------------
+In this test, <<over(UNEXPECTED, NONE)>> of 60 results deviated by more than one standard error without a correction, <<over(UNEXPECTED, COUNTS)>> if only private counts were stored and <<over(UNEXPECTED, PTC)>> with PTC.
+The intervals of PTC contained the original results in <<pc(cover(UNEXPECTED, PTC, 2.).mean())>>% of the replicates on average.
+
+Sections 3 and 4
+----------------
+In the registry with its four counts, v^{*} is <<f2(registry_odds()[0])>> for the patients with a complication after the new treatment and <<f2(registry_odds()[1])>> for all others, and 1+v^{*} gives the weights in Fig. [fig:method].
+The features then follow from the minimum of F in the pilot sample, which gives between <<f0(min(facts()[s]['totals'] for s in ALL5))>> and <<f0(max(facts()[s]['totals'] for s in ALL5))>> feature totals in our data sets.
+
+Experiments
+-----------
+In the survey, <<n(facts()['survey']['n'])>> employed women in their first marriage answered the questions of a magazine about extramarital affairs .
+Of their results, <<int((~regression()).sum())>> are averages, differences and ratios, namely risks and means, differences between the two groups (effects), the same quantities in subgroups and ratios of observed to expected deaths.
+The other <<int(regression().sum())>> are regression coefficients and effects that are adjusted for 61 covariates by weights (Section S2 of the supplement).
+[•] The 15% scenario combines the share of requests reported for 23andMe with stronger influences, so that <<pc(min(facts()[s]['leave']['strong 0.15']['both'] for s in ALL5))>> to <<pc(max(facts()[s]['leave']['strong 0.15']['both'] for s in ALL5))>>% of the treated people with the outcome request erasure.
+Second, <<w(involved().sum())>> of the 60 results refer to the people whom this reason describes or to its influence, such as the SMR of the women, and these results are planned.
+The main comparison has <<reps('survey')>> replicates (<<reps('eicu')>> in the ICU benchmark), and the Monte Carlo errors of the mean deviations are at most <<f2(mc_max())>> SE.
+This was the case for <<over(FIVE, NONE)>> of the 60 results in the 5% scenario, for <<over(FIFTEEN, NONE)>> in the 15% scenario and for <<over(UNEXPECTED, NONE)>> in the stress test.
+Accordingly, the largest deviations occurred in the ICU benchmark, the largest data set, where they reached <<f0(top(FIFTEEN, NONE))>> SE in the 15% scenario.
+Its mean deviation was at most <<f2(max(mean(r, PTC) for r in SCENARIOS))>> SE, and at most <<w(max(over(r, PTC) for r in SCENARIOS))>> of the 60 results deviated by more than one SE, the largest by <<f2(top(UNEXPECTED, PTC))>> SE.
+With private counts, <<over(UNEXPECTED, COUNTS)>> results deviated by more than one SE, and with the expected covariates <<over(UNEXPECTED, EXPECTED)>> did, in both cases by up to about 20 SE.
+Without this reason, the expected covariates had been more precise than PTC in the 5% scenario (<<f2(mean(FIVE, EXPECTED))>> compared with <<f2(mean(FIVE, PTC))>> SE) and about as precise in the 15% scenario (<<f2(mean(FIFTEEN, EXPECTED))>> compared with <<f2(mean(FIFTEEN, PTC))>> SE), because their totals then covered all reasons for erasure.
+With random erasures and with eight simple patterns of requests, <<none(single_over(PTC))>> of the 540 results deviated by more than one SE with PTC (Section S5.2).
+The mean deviation was <<f2(mean(UNEXPECTED, SELECTED))>> SE for selected covariates and <<f2(mean(UNEXPECTED, SINGLE))>> SE for one total per result, compared with <<f2(mean(UNEXPECTED, PTC))>> SE for PTC.
+The former left <<over(UNEXPECTED, COVARIATES)>> results above one SE in this test, because erasure also depends on the outcome.
+Synthetic and artificial records use private totals of the outcome but not the remaining records, and <<over(FIFTEEN, 'synthetic records')>> and <<over(FIFTEEN, 'artificial records')>> of their results deviated by more than one SE in all scenarios.
+In the 5% scenario, private counts were more precise in all five data sets, with a mean deviation of <<f2(mean(FIVE, COUNTS))>> compared with <<f2(mean(FIVE, PTC))>> SE, because they need less noise.
+The three methods with totals of covariates were also more precise on average (<<f2(min(mean(FIVE, m) for m in (COVARIATES, EXPECTED, SELECTED)))>> to <<f2(max(mean(FIVE, m) for m in (COVARIATES, EXPECTED, SELECTED)))>> SE).
+For averages, differences and ratios, the direct release was about as precise as PTC, with a mean deviation of <<f2(direct_type(0).mean())>> compared with <<f2(dev(FIFTEEN, PTC)[~regression()].mean())>> SE in the 15% scenario.
+For regression coefficients and adjusted effects, however, its mean deviation was <<f2(direct_type(1).mean())>> compared with <<f2(dev(FIFTEEN, PTC)[regression()].mean())>> SE.
+The intervals of the direct release contained the original results in only <<pc(direct_interval(0).mean())>>% of the replicates for the first type and in <<pc(direct_interval(1).mean())>>% for the second, because their standard errors do not cover the errors of the small pilot sample.
+With PTC, however, fewer results deviated by more than one SE (<<over(UNEXPECTED, PTC)>> instead of <<over(UNEXPECTED, SELECTED)>> and <<over(UNEXPECTED, SINGLE)>>), and the intervals were narrower than with both rules.
+For the whole data, it still had the smallest design error of all choices in all five data sets, between <<f2(min(bound(s, PTC) for s in ALL5))>> and <<f2(max(bound(s, PTC) for s in ALL5))>> SE.
+This was <<f1(min(bound(s, PTC)/least(s) for s in ALL5))>> to <<f1(max(bound(s, PTC)/least(s) for s in ALL5))>> times the smallest possible value, which requires the contributions of all people (black lines in Fig. [fig:choice](a)).
+After the erasures of the 15% scenario, the widths of the ranges ranked the choices almost as the criterion had done beforehand (rank correlations of at least <<f2(min(agreement(s) for s in ALL5))>>).
+Compared with private counts, PTC made the ranges narrower by a factor of <<f1(min(ranges(s, COUNTS)/ranges(s, PTC) for s in ALL5))>> to <<f1(max(ranges(s, COUNTS)/ranges(s, PTC) for s in ALL5))>>.
+They narrowed the ranges by at most <<pc(max(1-ranges(s, EXPECTED)/ranges(s, COUNTS) for s in ALL5))>>% and widened them slightly in two data sets.
+In the mean deviation, the advantage of PTC over private counts and the expected covariates comes mainly from the <<w(involved().sum())>> results on the unexpected reason (Table [tab:reason]), which this reason affects most.
+If the <<w(involved().sum())>> results were not planned, their mean deviation with PTC rose from <<f2(dev(UNEXPECTED, PTC)[involved()].mean())>> to <<f2(absent(PTC)[involved()].mean())>> SE.
+It was still much smaller than with private counts (<<f1(dev(UNEXPECTED, COUNTS)[involved()].mean())>> SE), because the totals of the recorded variables contain the reason in part.
+The <<w(involved().sum())>> results then deviated by <<f1(absent(PTC_BLIND)[involved()].mean())>> SE on average, and their intervals contained the original results in only <<pc(absent(PTC_BLIND, 'cover')[involved()].mean())>>% of the replicates, since the influence of the reason exceeds the factor of two.
+For the other <<int((~involved()).sum())>> results, PTC was also more precise than private counts (<<f2(dev(UNEXPECTED, PTC)[~involved()].mean())>> compared with <<f2(dev(UNEXPECTED, COUNTS)[~involved()].mean())>> SE), and the expected covariates came close (<<f2(dev(UNEXPECTED, EXPECTED)[~involved()].mean())>> SE).
+The <<w(involved().sum())>> results on the reason refer to the people whom it describes or to its influence, for example the SMR of the women.
+<<W_(involved().sum())>> results not planned: the results on the reason were left out when the totals were chosen.
+In the stress test, the mean deviation of the unplanned results was <<f2(spare(1).mean())>> SE, and <<above(spare(1))>> of the 60 deviated by more than one SE.
+When they were planned, these values were <<f2(mean(UNEXPECTED, PTC))>> SE and <<over(UNEXPECTED, PTC)>>, and with private counts they were <<f2(mean(UNEXPECTED, COUNTS))>> SE and <<over(UNEXPECTED, COUNTS)>>.
+Without them, the mean deviation of the unplanned results was <<f2(spare(0).mean())>> SE, whereas that of the planned results hardly changed (<<f2(mean(UNEXPECTED, PLANNED))>> SE).
+In the stress test, the mean deviation was <<f2(pilot_dev('pilot', '250').mean())>> SE with 250 people, <<f2(pilot_dev('main', '').mean())>> SE with 1,000 and <<f2(pilot_dev('pilot', '4000').mean())>> SE with 4,000.
+It was <<f2(pilot_dev('shift', '1').mean())>> SE if the sample came from a population whose severity was higher by one standard deviation.
+For L=2, their mean coverage was <<pc(cover(UNEXPECTED, PTC, 2.).mean())>>%, and it was at least <<pc(np.sort(cover(UNEXPECTED, PTC, 2.))[1])>>% for 59 of the 60 results.
+The exception was the SMR of the women in the ICU benchmark (<<pc(cover(UNEXPECTED, PTC, 2.).min())>>%).
+Moreover, the interval of this result was the narrowest of the <<w(involved().sum())>> results on the reason.
+Their mean coverage was <<pc(cover(UNEXPECTED, PTC).mean())>>%, but it fell to <<pc(cover(UNEXPECTED, PTC).min())>>% for a result on the unexpected reason and, in the 15% scenario, to <<pc(cover(FIFTEEN, PTC).min())>>% for an adjusted effect that the features explain only in part.
+For the unplanned results of Section [sec:choice], the mean coverage for L=2 was <<pc(spare(1, 'cover').mean())>>% as well.
+In the stress test, the mean half width was <<f2(half(UNEXPECTED, SELECTED).mean())>> SE for selected covariates and <<f2(half(UNEXPECTED, SINGLE).mean())>> SE for one total per result, compared with <<f2(half(UNEXPECTED, PTC).mean())>> SE for PTC.
+We applied it with the totals of PTC to <<sum(len(box(s)['E'][0]) for s in ALL5)>> results of the stress test.
+Its intervals were <<f1(min(boxed(s)[0]/ours(s)[0] for s in ALL5))>> to <<f1(max(boxed(s)[0]/ours(s)[0] for s in ALL5))>> times as wide as those of PTC, depending on the data set (Section S4.3).
+With PTC, <<int(follows().sum())>> of the 60 results follow from the stored totals, so that no reason for erasure can change them.
+The other <<int((~follows()).sum())>> are the <<int((~follows() & regression()).sum())>> regression coefficients and adjusted effects and <<int((~follows() & ~regression()).sum())>> averages, differences and ratios that the feature totals explain only in part.
+For each of these <<int((~follows()).sum())>> results, we chose the reason that moves it as far as the factor L=2 allows, while neither the remaining records nor the stored totals reveal it (proof of Theorem [thm:range]).
+The intervals for L=1 then contained the original results in only <<pc(np.concatenate([hidden(s, 1) for s in ALL5]).mean())>>% of the replicates on average.
+For L=2, the mean coverage was <<pc(np.concatenate([hidden(s) for s in ALL5]).mean())>>% and the lowest <<pc1(min(hidden(s).min() for s in ALL5))>>%, which agrees with the limiting value of at least 95% from Theorem [thm:interval](a) within the random error of the simulation.
+The lower bound L-hat exceeded one in at least <<pc(min((lhat(s) > 1).mean() for s in ALL5 if s != 'rand'))>>% of the replicates in four data sets, but in only <<pc((lhat('rand') > 1).mean())>>% in RAND, the smallest one.
+Its median was at most <<f1(max(np.median(lhat(s)) for s in ALL5))>>, whereas the reason changed the odds of some people by a factor of <<f1(min(strength(s, 'unstored-1')['T'][:, 4].mean() for s in ALL5))>> to <<f1(max(strength(s, 'unstored-1')['T'][:, 4].mean() for s in ALL5))>>.
+Without unstored reasons, the bound exceeded one in at most <<pc(max((lhat(s, t) > 1).mean() for s in ALL5 for t in ('random-1', 'strong-1') if (s, t) != ('ppi', 'strong-1')))>>% of the replicates, close to the limiting value of 5% from Theorem [thm:interval](b).
+The only exception was the ICU drug data with <<pc((lhat('ppi', 'strong-1') > 1).mean())>>%, because the weights there remove only a part of the differences in the feature totals (Section [sec:weighting]).
+With the rule L=\max(2,L-hat), the intervals in this experiment contained the original results in <<pc(np.mean([rule_cover(s).mean() for s in ALL5]))>>% of the replicates, although the influence of the reason exceeded the factor of two.
+The mean coverage of these results was then <<pc(absent(PTC, 'cover')[involved()].mean())>>%, but their intervals were wider (<<f2(absent(PTC, 'half')[involved()].mean())>> instead of <<f2(half(UNEXPECTED, PTC)[involved()].mean())>> SE, Table [tab:reason]).
+The coverage fell to <<pc(absent(PTC_BLIND, 'cover')[involved()].mean())>>% only when the reason had also been recorded too late.
+In the stress test, the mean deviation of the 60 results was <<f2(setting('eps', .25, PTC).mean())>> SE with the strongest protection (epsilon=0.25) and <<f2(setting('eps', 4, PTC).mean())>> SE with the weakest (epsilon=4), compared with about <<f0(setting('eps', 1, NONE).mean())>> SE without a correction.
+When only a tenth of the people were drawn, the mean deviation of PTC was <<f2(setting('size', .1, PTC).mean())>> SE, whereas that without a correction fell to <<f2(setting('size', .1, NONE).mean())>> SE.
+In the three scenarios, this happened only in RAND, the smallest data set, where the mean deviation of PTC in the 5% scenario was <<f2(mean(FIVE, PTC, ('rand',)))>> SE compared with <<f2(mean(FIVE, NONE, ('rand',)))>> SE without a correction.
+When only a tenth of the participants of RAND were drawn, PTC had no advantage in the stress test either (<<f2(setting('size', .1, PTC, ('rand',)).mean())>> compared with <<f2(setting('size', .1, NONE, ('rand',)).mean())>> SE).
+Since these people were few and their reasons weak, the results deviated by only <<f2(recorded(NONE).mean())>> SE on average without a correction but by <<f2(recorded(PTC).mean())>> SE with PTC.
+After the recorded departures, this was so in <<pc(recorded_close())>>% of the cases.
+The mean deviation of PTC was <<f2(rounds(PTC)[ROUNDS.index(6)])>> SE after six rounds and <<f2(rounds(PTC)[-1])>> SE after ten, compared with <<f1(rounds(NONE)[-1])>> SE without a correction and <<f2(rounds(COUNTS)[-1])>> SE with private counts.
+The mean risk that the logistic regression predicted for new people differed from the observed one by up to <<f1(risk_error(NONE).max())>> percentage points.
+The error of the mean risk was at most <<f1(risk_error(PTC).max())>> points.
+It fell from <<f1(risk_distance(NONE).mean())>> to <<f1(risk_distance(PTC).mean())>> points for the logistic regression and from <<f1(risk_distance(NONE, 1).mean())>> to <<f1(risk_distance(PTC, 1).mean())>> points for gradient boosting.
+Even after random erasures of the same size, it was <<f1(random_distance().mean())>> and <<f1(random_distance(1).mean())>> points.
+The distances of PTC then fell further, to <<f1(penalty_risk(.1).mean())>> and <<f1(penalty_risk(.1, 1).mean())>> points (Section S5.5).
+
+Discussion and conclusions
+--------------------------
+If neither was the case, it fell to <<pc(absent(PTC_BLIND, 'cover')[involved()].mean())>>% (Table [tab:reason]).
+It is then about as precise as PTC and needs no assumption about the reasons for erasure, but its intervals contained the original results in only <<pc(direct_interval(0).mean())>>% of the replicates.
+In a stress test with five data sets, simulated requests by 15% of the people, partly for an unexpected reason, moved <<over(UNEXPECTED, NONE)>> of 60 results by more than their standard error.
+With private counts, <<over(UNEXPECTED, COUNTS)>> results moved that far, and with PTC <<w(over(UNEXPECTED, PTC))>> did.
+The intervals of PTC for a factor of two contained the original results in <<pc(cover(UNEXPECTED, PTC, 2.).mean())>>% of the replicates on average.
+
+Supplement
+----------
+With epsilon=1, the decision on whether a person belonged to the data was correct with a probability of <<lo_hi([attack(s)['presence, one leaver'] for s in ALL5])>> on average and of at most <<f2(max(attack(s)['largest'] for s in ALL5))>> for the most unusual record.
+The decision on which of two outcomes a known person had was correct with a probability of <<lo_hi([attack(s)['outcome, one leaver'] for s in ALL5])>> on average.
+For ten people with the same record, the mean for the first question rises to between <<f2(min(attack(s)['presence, ten leavers'] for s in ALL5))>> and <<f2(max(attack(s)['presence, ten leavers'] for s in ALL5))>>.
+For the presence of one person, the mean probability is <<lo_hi([attack(s, .25)['presence, one leaver'] for s in ALL5])>> with epsilon=0.25 and <<lo_hi([attack(s, 4)['presence, one leaver'] for s in ALL5])>> with epsilon=4.
+In the registry, for example, the range of the difference among women is <<f2(women(2.)[0])>> to <<f2(women(2.)[1])>> percentage points for L=2, whereas the first term alone gives <<f2(linear_women(2.)[0])>> to <<f2(linear_women(2.)[1])>> points.
+It was therefore applied to <<w(len(box('survey')['E'][0]))>> results each in the survey and in RAND, <<w(len(box('ppi')['E'][0]))>> each in the data sets from MIMIC-IV and <<w(len(box('eicu')['E'][0]))>> in the ICU benchmark.
+\centering\footnotesize\linespread{1.15}\selectfont Number of replicates.}S:tab:replicates} {@{}lrrrrr@{}}\toprule Experiment & Survey & RAND & ICU drug & ICU albumin & ICU benchmark\\\midrule Main scenarios & <<reps('survey')>> & <<reps('rand')>> & <<reps('ppi')>> & <<reps('albumin')>> & <<reps('eicu')>>\\ Direct release & <<count('direct', 'survey')>> & <<count('direct', 'rand')>> & <<count('direct', 'ppi')>> & <<count('direct', 'albumin')>> & <<count('direct', 'eicu')>>\\ Synthetic and artificial records & <<count('generated', 'survey')>> & <<count('generated', 'rand')>> & <<count('generated', 'ppi')>> & <<count('generated', 'albumin')>> & <<count('generated', 'eicu')>>\\ Recorded departures & - & <<run('recorded', 'rand').reps>> & - & - & -\\ Least favourable reasons & <<len(worst('survey')[0])>> & <<len(worst('rand')[0])>> & <<len(worst('ppi')[0])>> & <<len(worst('albumin')[0])>> & <<len(worst('eicu')[0])>>\\ Check totals & <<strength('survey', 'unstored-1')['reps']>> & <<strength('rand', 'unstored-1')['reps']>> & <<strength('ppi', 'unstored-1')['reps']>> & <<strength('albumin', 'unstored-1')['reps']>> & <<strength('eicu', 'unstored-1')['reps']>>\\ Existing method with bounded weights & <<len(box('survey')['E'])>> & <<len(box('rand')['E'])>> & <<len(box('ppi')['E'])>> & <<len(box('albumin')['E'])>> & <<len(box('eicu')['E'])>>\\ All other experiments & <<reps('survey', 'parts', '')>> & <<reps('rand', 'parts', '')>> & <<reps('ppi', 'parts', '')>> & <<reps('albumin', 'parts', '')>> & <<reps('eicu', 'parts', '')>>\\\bottomrule
+The Monte Carlo errors of the deviations of PTC in Table [tab:results] are at most <<pc(max((run('main', s, r).error(PTC)/run('main', s, r).deviation[PTC])[run('main', s, r).deviation[PTC] > .05].max() for s in ALL5 for r in SCENARIOS))>>% of their values.
+If the contributions of the artificial person were enlarged by a factor of 2, 4 or 6 instead of three, the criterion for the whole data set changed by at most <<pc(max(abs(person(s, f)/person(s, 3)-1) for s in ALL5 for f in (2, 4, 6)))>>%.
+Without this person, it was <<f1(person('eicu', 0)/person('eicu', 3))>> times as large in the ICU benchmark.
+If the features were chosen for \rho=0.05 or 0.2 or for L=1.5 or 3, the criterion for \rho=0.1 and L=2 was at most <<pc(max(assumed(s).max() for s in ALL5))>>% larger.
+In the stress test, the mean deviation of these results was <<f2(weighted('unplanned', 0).mean())>> SE without the recorded variables and between <<f2(min(weighted('unplanned', w).mean() for w in (.1, .25, .5)))>> and <<f2(max(weighted('unplanned', w).mean() for w in (.1, .25, .5)))>> SE with weights from 0.1 to 0.5.
+That of the planned results lay between <<f2(min(weighted('planned', w).mean() for w in (0, .1, .25, .5)))>> and <<f2(max(weighted('planned', w).mean() for w in (0, .1, .25, .5)))>> SE in all four cases.
+We applied it to the totals of PTC and to <<sum(len(box(s)['E'][0]) for s in ALL5)>> of the results in the stress test (Section [S:scenarios]).
+The mean half width of its intervals was <<f1(boxed('survey')[0])>> SE in the survey, <<f1(boxed('rand')[0])>> SE in RAND, <<f1(boxed('ppi')[0])>> and <<f1(boxed('albumin')[0])>> SE in the ICU drug and ICU albumin data and <<f1(boxed('eicu')[0])>> SE in the ICU benchmark.
+In the same replicates, that of PTC with L=2 was <<f1(ours('survey')[0])>>, <<f1(ours('rand')[0])>>, <<f1(ours('ppi')[0])>>, <<f1(ours('albumin')[0])>> and <<f1(ours('eicu')[0])>> SE.
+The intervals of these versions had a mean half width of <<f2(direct_interval(0, 'half').mean())>> SE for averages, differences and ratios and <<f2(direct_interval(1, 'half').mean())>> SE for regression coefficients and adjusted effects.
+With PTC and L=2, these values were <<f2(half(UNEXPECTED, PTC)[~regression()].mean())>> and <<f2(half(UNEXPECTED, PTC)[regression()].mean())>> SE in the stress test.
+Its mean deviation in the stress test lay between <<f2(min(mean(UNEXPECTED, PTC, (s,)) for s in ALL5))>> and <<f2(max(mean(UNEXPECTED, PTC, (s,)) for s in ALL5))>> SE.
+It was smaller than without a correction in every data set and scenario, except <<'RAND'>> in the 5% scenario (<<f2(mean(FIVE, PTC, ('rand',)))>> compared with <<f2(mean(FIVE, NONE, ('rand',)))>> SE).
+The comparison includes <<int(by_counts().sum())>> results that follow from the counts alone.
+Without them, the mean deviation in the stress test was <<f2(dev(UNEXPECTED, PTC)[~by_counts()].mean())>> SE with PTC, <<f2(spare(1)[~by_counts()].mean())>> SE if the result was not planned and <<f2(dev(UNEXPECTED, COUNTS)[~by_counts()].mean())>> SE with private counts.
+For them, the features of PTC left up to <<pc(max(unexplained(s).max() for s in ('ppi', 'albumin')))>>% of the variance of the contributions unexplained, compared with at most <<pc(max(unexplained(s).max() for s in ('survey', 'rand', 'eicu')))>>% for all results of the other three data sets.
+With 4,000 people in this sample, the design error of PTC was still <<f1(min(pilot_bound('pilot', '4000', s)/least(s) for s in ALL5))>> to <<f1(max(pilot_bound('pilot', '4000', s)/least(s) for s in ALL5))>> times as large as the smallest possible value.
+Compared with one total per result, PTC reduced the design error by up to <<pc(max(1-bound(s, PTC)/bound(s, SINGLE) for s in ALL5))>>%.
+The totals of the expected covariates explain so little of the results in the two data sets from MIMIC-IV that their additional noise widened the ranges there by <<pc(max(ranges(s, EXPECTED)/ranges(s, COUNTS)-1 for s in ALL5))>>% compared with private counts.
+They were as precise as PTC as long as erasure depended on the severity, but with the unexpected reason <<over(UNEXPECTED, CLASSES)>> results deviated by more than one SE.
+Without a correction, even random erasure changed <<above(single('random', NONE))>> results by more than one SE.
+PTC left <<none(single_over(PTC))>> of the 540 results above one SE, and the largest deviation was <<f2(max(single(t, PTC).max() for t in REASON_TAGS))>> SE.
+With a probability of 10% per hospital, <<none(above(run('reasons', 'eicu', 'groups').deviation[NONE]))>> of the twelve results of the ICU benchmark deviated by more than one SE without a correction, <<none(above(run('reasons', 'eicu', 'groups').deviation[COUNTS]))>> with private counts and <<none(above(run('reasons', 'eicu', 'groups').deviation[PTC]))>> with PTC.
+The mean deviation was <<f2(run('reasons', 'eicu', 'groups').deviation[PTC].mean())>> SE with PTC and <<f2(run('reasons', 'eicu', 'groups').deviation[NONE].mean())>> SE without a correction.
+The standard errors were computed by hospital in this case, and the intervals for L=1 contained the original results in <<pc(run('reasons', 'eicu', 'groups').cover[PTC].mean())>>% of the replicates.
+Without a correction, the largest deviation was <<f2(recorded(NONE).max())>> SE and the mean <<f2(recorded(NONE).mean())>> SE.
+PTC had a mean deviation of <<f2(recorded(PTC).mean())>> SE, which is mainly due to its noise, and its intervals contained the original results in <<pc(run('recorded', 'rand').range(PTC)[0].mean())>>% of the replicates.
+In <<pc(recorded_close())>>% of the cases, they differed by at most 1.96 standard errors [eq:se] of the corrected result.
+Even without a correction, it was at most <<f2(max((auc('original cohort', k)-auc(NONE, k)).max() for k in (0, 1)))>> lower than with the original data.
+The bound L-hat revealed the unexpected reason most reliably in the ICU benchmark, the largest data set, and rarely in RAND, the smallest one, although the reason changed the odds of some people there by a factor of <<f1(strength('rand', 'unstored-1')['T'][:, 4].mean())>>.
+With the unexpected reason, this happened in <<pc((lhat('eicu') > 2).mean())>>% of the replicates of the ICU benchmark but in at most <<pc(max((lhat(s) > 2).mean() for s in ALL5 if s != 'eicu'))>>% in the smaller data sets.
+With a tenth of the penalty, the distances of their predictions to those of the models from the original data fell from <<f1(risk_distance(PTC).mean())>> to <<f1(penalty_risk(.1).mean())>> percentage points for the logistic regression and from <<f1(risk_distance(PTC, 1).mean())>> to <<f1(penalty_risk(.1, 1).mean())>> points for gradient boosting.
+The penalty also explains why the bound L-hat exceeded one in <<pc((lhat('ppi', 'strong-1') > 1).mean())>>% of the replicates of the ICU drug data although the stored totals contained all reasons for erasure (Table [S:tab:strength]).
+With a tenth of the penalty, the share fell to <<pc((penalty_lhat('ppi', .1) > 1).mean())>>%, and it was at most <<pc(max((penalty_lhat(s, .1) > 1).mean() for s in ALL5 if s != 'ppi'))>>% in the other data sets.

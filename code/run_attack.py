@@ -17,6 +17,7 @@ import studies as st
 from scipy.stats import norm
 from ptc import noise_multiplier
 from run_main import options
+from choice import Choice
 COLUMNS = ["eps", "presence, one leaver", "largest", "simulated", "presence, ten leavers", "largest", "limit",
     "outcome, one leaver", "largest", "simulated", "outcome, ten leavers", "largest", "limit",
     "presence, Laplace count"]
@@ -26,7 +27,8 @@ if __name__ == "__main__":
     s = st.LOAD[o["study"]]()
     rng = np.random.default_rng(3)
     I = rng.choice(np.flatnonzero(s.R["alive"] > .5), 2000, replace=False)
-    g2 = (s.G[I]**2).sum(1)
+    G = Choice(s, (0, 77), s.n, noise_multiplier(1., 1e-6)).best().G
+    g2 = (G[I]**2).sum(1)
     rows = []
     for eps in (.25, .5, 1, 2, 4):
         sg = noise_multiplier(eps, 1e-6)*2**.5

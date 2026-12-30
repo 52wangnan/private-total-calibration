@@ -2,23 +2,20 @@
 of these totals.
 
 storage(method, study) returns the cell of every record (counts are stored per cell), the number of cells, the
-block of every record (covariate totals are stored per block), the number of blocks, the covariates, the
-sensitivity of the stored vector (0: exact totals), and the kind of noise. Nothing is stored about people who
-cannot request erasure, because all of their records remain. In the ICU data sets these are the patients who
-have died. Their records belong to no cell (-1) and keep the weight one, with every method."""
+block of every record (covariate totals are stored per block), the number of blocks, the covariates, and the
+sensitivity of the stored vector (0: exact totals). Nothing is stored about people who cannot request erasure,
+because all of their records remain. In the ICU data sets these are the patients who have died. Their records
+belong to no cell (-1) and keep the weight one, with every method."""
 import zlib, numpy as np
 from collections import namedtuple
 from ptc import private_totals, calibrate, erasure_test
 
-Storage = namedtuple("Storage", "cell ncell block nblock G sensitivity noise", defaults=("normal",))
+# centred: the features have a mean of about zero in every cell
+Storage = namedtuple("Storage", "cell ncell block nblock G sensitivity centred", defaults=(False,))
 # records, weights, calibration, noise, is the correction term added?, groups that request erasure together
 Weighted = namedtuple("Weighted", "R w fit sigma misfit group", defaults=(None, 0., True, None))
-WEIGHTS = ("covariate weights", "exact counts", "noisy counts", "finer noisy counts", "published tables",
-    "single totals", "PTC", "PTC without noise")
-# PTC with one component left out, same noise as PTC
-PARTS = ("PTC without penalty", "PTC without misfit term")
-# the same methods with Laplace noise
-LAPLACE = ("noisy counts (Laplace)", "finer noisy counts (Laplace)", "PTC (Laplace)")
+WEIGHTS = ("covariate weights", "exact counts", "counts only", "counts with severity classes",
+    "published tables", "single totals", "expected covariates", "expected covariates without noise")
 
 
 def stream(method, *seed):
@@ -39,28 +36,21 @@ def storage(m, s, everyone=False):
         a = Storage(t, 2, t, 2, s.Gx, 2**.5)
     elif m == "exact counts":
         a = Storage(s.cell, s.ncell, s.block, s.nblock, none, 0.)
-    elif m == "noisy counts":
+    elif m == "counts only":
         a = Storage(s.cell, s.ncell, s.block, s.nblock, none, 1.)
     # the cells also carry classes of the severity
-    elif m == "finer noisy counts":
+    elif m == "counts with severity classes":
         a = Storage(s.fine, k, s.fine, k, none, 1.)
     # as printed in an article: numbers by treatment and outcome, means by treatment
     elif m == "published tables":
         a = Storage(s.table_cell, s.ntable, t, 2, s.Gp, 0.)
     elif m == "single totals":
         a = Storage(s.cell, s.ncell, np.zeros(s.n, int), 1, single_features(s), 2**.5)
-    # without covariates PTC equals noisy counts
-    elif m == "PTC" or m in PARTS:
+    # the covariates that are expected to influence erasure
+    elif m == "expected covariates":
         a = Storage(s.cell, s.ncell, s.block, s.nblock, s.G, 2**.5 if d else 1.)
-    elif m == "PTC without noise":
+    elif m == "expected covariates without noise":
         a = Storage(s.cell, s.ncell, s.block, s.nblock, s.G, 0.)
-    elif m == "noisy counts (Laplace)":
-        a = Storage(s.cell, s.ncell, s.block, s.nblock, none, 1., "laplace")
-    elif m == "finer noisy counts (Laplace)":
-        a = Storage(s.fine, k, s.fine, k, none, 1., "laplace")
-    # the sum of the absolute covariates is at most one
-    elif m == "PTC (Laplace)":
-        a = Storage(s.cell, s.ncell, s.block, s.nblock, s.G/d**.5, 2., "laplace")
     else:
         raise KeyError(m)
     can = s.R["alive"] > .5
@@ -71,9 +61,9 @@ def storage(m, s, everyone=False):
     return a._replace(cell=number(a.cell, C), ncell=len(C), block=number(a.block, B), nblock=len(B))
 
 
-def deviation(a, eps, z):
+def deviation(a, z):
     """Standard deviation of the noise.   z: noise multiplier of the Gaussian mechanism for sensitivity 1."""
-    return a.sensitivity*(z if a.noise == "normal" else 2**.5/eps)
+    return a.sensitivity*z
 
 
 def home(a):
@@ -99,8 +89,13 @@ def single_features(s):
 
 def store(a, I, sigma, rng):
     """Noisy totals of the original data I (indices into the data set)."""
-    I = I[a.cell[I] >= 0]
-    return private_totals(a.cell[I], a.ncell, a.block[I], a.nblock, a.G[I], sigma, rng, a.noise)
+    k = a.cell >= 0
+    return private_totals(np.where(k, a.cell, 0), a.ncell, a.block, a.nblock, a.G, sigma, rng,
+        np.bincount(I, minlength=len(k))*k)
+
+
+OWN = 1.  # 0: weights exp(a_c+l_b'g) instead of 1+exp(a_c+l_b'g), for a comparison
+PENALTY = 1.  # multiple of the variance of the noise that is used as penalty of the weights
 
 
 def adjust(a, M, J, penalty):
@@ -108,7 +103,8 @@ def adjust(a, M, J, penalty):
     here = np.flatnonzero(a.cell[J] >= 0)
     K = J[here]
     w = np.ones(len(J))
-    w[here], fit = calibrate(a.cell[K], a.block[K], a.G[K], M, penalty, home(a))
+    w[here], fit = calibrate(a.cell[K], a.block[K], a.G[K], M, penalty, home(a), a.centred, OWN, True,
+        PENALTY)
     # positions among all remaining records
     for f in fit:
         f.k = here[f.k]
@@ -117,9 +113,9 @@ def adjust(a, M, J, penalty):
 
 def weigh(m, a, I, stay, sigma, seed, left, group=None):
     """Stores the totals of the original data I and weights the remaining records (left)."""
-    M = store(a, I, sigma, stream("PTC" if m in PARTS else m, *seed))
-    w, fit = adjust(a, M, I[stay], 0. if m == "PTC without penalty" else sigma)
-    return Weighted(left, w, fit, sigma, m != "PTC without misfit term", group), M
+    M = store(a, I, sigma, stream(m, *seed))
+    w, fit = adjust(a, M, I[stay], sigma)
+    return Weighted(left, w, fit, sigma, True, group), M
 
 
 def test_leaving(a, J, M, sigma):

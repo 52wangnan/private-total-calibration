@@ -12,7 +12,9 @@ from leaving import probabilities, in_waves
 from methods import storage, stream, store, adjust, Weighted
 from ptc import noise_multiplier
 from run_main import options, evaluate
-METHODS = ("original cohort", "remaining records", "noisy counts", "finer noisy counts", "PTC")
+from choice import Choice
+METHODS = ("original cohort", "remaining records", "counts only", "counts with severity classes",
+    "expected covariates", "PTC")
 if __name__ == "__main__":
     out = sys.argv[1]
     o = options(sys.argv[2:], study="survey", rule="strong", step=.03, each=1, every=2, true=0, reps=50,
@@ -23,9 +25,9 @@ if __name__ == "__main__":
     Q = (in_waves(s, o["rule"], o["step"], 10) if o["each"]
         else [probabilities(s, o["rule"], q) if q else np.zeros(s.n) for q in SH])
     SH, Q = SH[::o["every"]], Q[::o["every"]]
-    c = storage("PTC", s).cell
+    c = storage("expected covariates", s).cell
     METHODS = METHODS if not o["true"] else ("original cohort", "true probabilities")
-    stores = {m: storage(m, s) for m in METHODS[2:]}
+    stores = {m: storage(m, s) for m in METHODS[2:] if m != "PTC"}
     truth = np.array([f(s.R, np.ones(s.n))[0] for f in s.F])
     E = np.full((o["reps"], len(SH), len(METHODS), len(s.F), 3), np.nan)
     t0 = time.time()
@@ -35,6 +37,7 @@ if __name__ == "__main__":
         rng = np.random.default_rng(seed)
         I = rng.integers(0, s.n, s.n)
         U = rng.random(s.n)
+        stores.update({"PTC": Choice(s, (o["seed"]+r, 77), s.n, z).best()} if "PTC" in METHODS else {})
         T = {m: store(a, I, z*a.sensitivity, stream(m, *seed)) for m, a in stores.items()}
         E[r, :, 0] = evaluate(s, {"original cohort": Weighted(st.take(s.R, I), np.ones(s.n))}, METHODS)[0]
         for k in range(len(SH)):

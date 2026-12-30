@@ -8,13 +8,12 @@ every method has its own random numbers, so that methods can be added without ch
 import sys, time, warnings, numpy as np
 import studies as st
 from leaving import probabilities
-from methods import storage, weigh, stream, deviation, test_leaving, Weighted, WEIGHTS, PARTS, LAPLACE
+from methods import storage, weigh, stream, deviation, test_leaving, Weighted, WEIGHTS
 from mst import synthetic, star
 from ptc import noise_multiplier, private_totals, calibrate, complete, simple_error
 SYNTHETIC = ("synthetic records", "synthetic records (free tree)", "synthetic records (star)")
 LIVING = tuple(m+" of the living" for m in SYNTHETIC+("artificial records",))
-METHODS = (("original cohort", "remaining records")+WEIGHTS+PARTS+LAPLACE+SYNTHETIC+("artificial records",)
-    +LIVING)
+METHODS = ("original cohort", "remaining records")+WEIGHTS+SYNTHETIC+("artificial records",)+LIVING
 DELTA = 1e-6
 
 
@@ -55,7 +54,7 @@ def artificial(s, I, z, rng, number=200000, living=False):
     for i, (j, k) in enumerate(zip(keep, sizes)):
         p = np.maximum(np.bincount(s.Z[I, j], minlength=k)+rng.normal(size=k)*sb, 0)
         Q[:, i] = rng.choice(k, number, p=p/p.sum())
-    a = storage("PTC", s, not living)
+    a = storage("expected covariates", s, not living)
     B, R = join(s, Q, keep, dead)
     sg = 2*z
     M = private_totals(a.cell[I], a.ncell, a.block[I], a.nblock, a.G[I], sg, rng)
@@ -63,7 +62,7 @@ def artificial(s, I, z, rng, number=200000, living=False):
     if living:
         c, b = np.searchsorted(np.unique(s.cell[s.R["alive"] > .5]),
             c), np.searchsorted(np.unique(s.block[s.R["alive"] > .5]), b)
-    w, fit = calibrate(c, b, st.unit(B["C"][:, :s.stored]), M, sg)
+    w, fit = calibrate(c, b, st.unit(B["C"][:, :s.stored]), M, sg, own=0.)
     return Weighted(R, np.r_[w, np.ones(len(dead))], fit, sg)
 
 
@@ -114,7 +113,7 @@ if __name__ == "__main__":
     use = (tuple(m for m in METHODS if m not in LIVING or s.death) if o["methods"] == "all"
         else ("original cohort", "remaining records")+tuple(o["methods"].split(",")))
     assert all(m in METHODS for m in use), use
-    stores = {m: storage(m, s, o["rule"] == "groups") for m in WEIGHTS+PARTS+LAPLACE if m in use}
+    stores = {m: storage(m, s, o["rule"] == "groups") for m in WEIGHTS if m in use}
     truth = np.array([f(s.R, np.ones(s.n))[0] for f in s.F])
     E = np.full((o["reps"], len(use), len(s.F), 3), np.nan)
     pv = []
@@ -133,9 +132,9 @@ if __name__ == "__main__":
             "remaining records": Weighted(left, np.ones(len(J)),
             group=s.group[J] if o["rule"] == "groups" else None)}
         for m, a in stores.items():
-            sg = deviation(a, o["eps"], z)
+            sg = deviation(a, z)
             W[m], T = weigh(m, a, I, stay, sg, seed, left, s.group[J] if o["rule"] == "groups" else None)
-            if m == "PTC":
+            if m == "expected covariates":
                 pv.append(test_leaving(a, J, T, sg)[2])
         for m in SYNTHETIC+LIVING[:3]:
             if m in use:

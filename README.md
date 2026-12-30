@@ -5,18 +5,20 @@ private aggregate statistics* by Nan Wang and Kuankuan Sun (School of Economics 
 Technology). Citation details will be added on publication.
 
 People can demand the erasure of their personal records. If those who do so differ from the others, the remaining records
-no longer represent the original data, and their analysis suffers from selection bias. Private-total calibration (PTC)
-corrects this bias in three steps:
+no longer represent the original data, and their analysis suffers from selection bias. The manuscript asks what can be
+known about the original results after erasures whose reasons are partly unknown, and which statistics should therefore be
+stored before the first erasure. The answers lead to private-total calibration (PTC), a method in three steps:
 
-1. Before the first erasure, the data holder stores a few totals, such as counts of people by treatment and outcome, with
-   random noise that hides every single person (differential privacy).
+1. Before the first erasure, the data holder stores totals of the original data, that is, counts of people and sums of
+   variables, with random noise that hides every single person (differential privacy). The totals are chosen for a list of
+   planned results with the help of a small pilot sample, so that the reasons for erasure need not be known.
 2. After every round of erasures, the remaining records are weighted so that they reproduce the stored totals.
-3. For every analysis, PTC corrects for the difference that remains between stored and weighted totals and states how far
-   the result can be from the original one. Two tests show whether erasure was selective and whether the weights
-   reproduce further stored totals.
+3. Every result is reported with an interval that accounts for the noise and for reasons that the stored totals miss, if
+   these reasons change the odds of a request by at most a factor L. Further totals that do not enter the weights give a
+   lower bound of this factor.
 
-The experiments simulate erasures in five health and survey data sets with 5,638 to 116,326 people and compare PTC with
-other ways to weight the remaining records and with synthetic records.
+The experiments simulate erasure requests in five health and survey data sets with 5,638 to 116,326 people and compare PTC
+with other choices of the totals, with synthetic records and with a direct release of the planned results.
 
 ## A minimal example
 
@@ -25,63 +27,51 @@ pip install -r requirements.txt
 python code/example.py
 ```
 
-The example needs no data. It creates artificial records of 20,000 patients, stores noisy totals, erases about 5% of the
-records selectively, and estimates the difference in complications between two treatments, here in percentage points with
-the standard error in parentheses:
+The example needs no data. It creates an artificial registry of 20,000 patients, chooses and stores private totals, erases
+records selectively, and prints three results with and without a correction:
 
-| Patients | Original data | No correction | PTC |
-|---|---|---|---|
-| all (follows from the stored totals) | 2.00 (0.40) | 0.68 (0.40) | 2.05 (0.41) |
-| women (needs the remaining records) | 1.53 (0.57) | 0.00 (0.57) | 1.30 (0.60) |
-
-The method is the module `code/ptc.py`, which needs only NumPy and SciPy:
-
-```python
-import numpy as np
-from ptc import noise_multiplier, private_totals, calibrate, complete
-
-# before the first erasure: number of people per cell and covariate totals per block, both with noise
-sigma = noise_multiplier(eps=1., delta=1e-6)*np.sqrt(2)
-stored = private_totals(cell, n_cells, block, n_blocks, g, sigma, np.random.default_rng())
-
-# after every round of erasures: weights of the remaining records R
-w, fit = calibrate(cell[R], block[R], g[R], stored, sigma)
-
-# for every analysis: estimate e from the weighted records with its influence values psi
-estimate, standard_error, error_of_deviation = complete(e, psi, w, fit, sigma)
+```
+standard deviation of the noise: 5.97
+stored counts: [9210.4  792.6 9005.5  992.3]
+stored feature totals: [-73.7  18.1 -48.8]
+933 of 20000 patients request erasure; difference between the treatments in percentage points (standard error or interval):
+  all patients: original data 2.09 (0.40), no correction 0.34, PTC 2.00 (0.08), interval 1.85 to 2.15
+  women: original data 1.97 (0.57), no correction -0.38, PTC 2.17 (0.21), interval 0.75 to 2.52
+  patients aged 70 and over: original data 2.43 (0.86), no correction 0.02, PTC 2.20 (0.30), interval 1.45 to 2.97
 ```
 
-A cell is a group whose people are counted, for example the treated people with a complication. A block is a union of
-cells in which covariate totals are stored. The covariate vector `g` of every record has a length of at most 1.
+The method consists of the modules `code/ptc.py` (noise and stored totals, weights, standard errors, ranges and the lower
+bound of the strength of unstored reasons) and `code/choice.py` (choice of the totals from a pilot sample), which need only
+NumPy and SciPy. `code/example.py` shows how they are used.
 
 The code is meant for research. It draws continuous noise with NumPy, whose rounding can weaken the guarantee. In
-practice, the covariates should be rounded to a fine grid and the noise drawn from a discrete normal distribution on this
-grid (Appendix A.7 of the paper).
+practice, the features should be rounded to a fine grid and the noise drawn from a discrete normal distribution on this
+grid (Section S1.9 of Supplementary File 1).
 
 ## Files
 
 | Path | Contents |
 |---|---|
-| `code/ptc.py` | PTC: noise and stored totals (Step 1), weights (Step 2), standard errors and tests (Step 3) |
+| `code/ptc.py` | PTC: noise and stored totals (Step 1), weights (Step 2), standard errors, ranges and lower bound of the strength of unstored reasons (Step 3) |
+| `code/choice.py` | choice of the totals from a pilot sample (Theorem 2), and the simpler rules for comparison |
+| `code/exact.py` | smallest possible value of the criterion with a certified lower bound |
 | `code/example.py` | the minimal example |
-| `code/methods.py` | PTC and all other weighting methods |
-| `code/mst.py` | synthetic records |
+| `code/studies.py`, `code/analyses.py` | the five data sets and their twelve analyses; estimates with influence values |
 | `code/leaving.py` | the reasons for erasure |
-| `code/studies.py` | the five data sets, their stored totals and their twelve analyses |
-| `code/analyses.py` | estimates with influence values: means, ratios, risk differences, regressions, propensity weights |
-| `code/run_main.py` | comparison of the methods (main scenarios, recorded departures, single reasons, settings) |
+| `code/methods.py`, `code/mst.py` | stored totals and weights of all methods; synthetic records (maximum spanning tree) |
+| `code/run_totals.py` | comparison of the choices of the totals: main scenarios, single reasons, protection, size of the data, pilot sample, recorded departures |
+| `code/run_direct.py` | planned results that are computed once with noise before the first erasure (direct release) |
+| `code/run_unplanned.py`, `code/run_absent.py` | results that were not planned; results that contain the unexpected reason and were not planned, also if the reason had not been recorded |
+| `code/run_strength.py`, `code/run_worst.py`, `code/run_box.py` | check totals and the lower bound of the strength; least favourable reasons for erasure; intervals of the existing method with bounded weights |
 | `code/run_waves.py` | repeated rounds of erasures |
-| `code/run_check.py` | test of the weights, and check totals added to the weights |
 | `code/run_risk.py` | models trained after erasures |
-| `code/run_attack.py` | what the stored totals reveal about erased people |
-| `code/run_both.py`, `code/run_records.py` | cells divided by classes of both covariates; synthetic and artificial records with fewer classes or with little noise |
-| `code/run_weights.py`, `code/waves_facts.py` | size of the weights; bias and lost records after ten rounds |
-| `code/run_tradeoff.py` | attainable deviation by the size of the protected group |
-| `code/predict.py`, `code/predict_sweeps.py`, `code/predict_cells.py` | deviations and errors that Theorem 3 predicts, also for ranges of settings and for cells divided by both covariates |
-| `code/facts.py` | facts about the data sets that the paper quotes |
+| `code/run_attack.py` | what the stored totals reveal about single people |
+| `code/run_person.py` | influence of the settings of the choice |
+| `code/run_main.py`, `code/run_records.py` | functions that all experiments use; synthetic and artificial records |
+| `code/predict.py`, `code/facts.py` | weights in the limit of large data; facts about the data sets that the paper quotes |
 | `code/jobs.py`, `code/batch.py` | list of all runs, and a program that runs it in parallel |
-| `code/collect.py`, `code/tables.py`, `code/figures.py` | from the results to the tables and figures of the paper and its supplement |
-| `code/summary.py` | prints the sentences of the paper that quote results, with the numbers computed from the results |
+| `code/collect.py`, `code/tables.py`, `code/figures.py`, `code/registry.py` | from the results to the tables and figures of the paper and its supplement; the example of Section 1 |
+| `code/numbers_.py`, `code/text_numbers.py`, `code/text_numbers.txt` | the sentences of the paper that quote results, with the numbers computed from the results |
 | `code/prepare_mimic.py`, `code/prepare_eicu.py` | extraction of the three data sets from intensive care |
 | `results/` | results of all runs |
 | `requirements.txt` | versions of the packages |
@@ -89,30 +79,26 @@ grid (Appendix A.7 of the paper).
 ## Results
 
 The folder `results/` contains estimates and standard errors of every analysis in every replicate, but no records of
-people. In most `.npz` files, the array `E` holds the estimate, its standard error and the standard error of its
-deviation from the original result for every replicate, method and analysis, in the runs of `run_waves.py` also for every
-round. The standard errors are rounded to 16 binary digits. Further arrays contain the names of the methods and analyses,
-the settings and the P-values of the tests. The files in `attack`, `risk` and `risk_random` and the file `tradeoff.npz`
-contain tables of their own (see `run_attack.py`, `run_risk.py` and `run_tradeoff.py`).
+people. In the `.npz` files, `E` holds the estimate, its standard error and the standard error of its deviation from the
+original result for every replicate, method and result, `G` the limits of the range and their standard errors for every
+factor L, and `B` the design error, the unexplained share of the contributions and the squared length of the coefficients.
+The arrays `T`, `D` and `V` are described at the head of the program that writes them.
 
 | Folder or file in `results/` | Experiment | Place in the paper |
 |---|---|---|
-| `main` | all methods in the 5% and the 15% scenario | Fig. 3, Tables 4, B.1, B.2 and S3 to S6 |
-| `extra`, `living`, `classes` | further versions of synthetic and artificial records, and Laplace noise | Tables 4 and S3 to S6 |
-| `reasons` | single reasons for erasure | Tables 5 and S8 |
-| `histograms`, `both`, `cells_*.json` | histograms, and cells of both covariates, for two of the reasons | Section S6 |
-| `check`, `check_long`, `weaker` | check totals; 5,000 replicates under random erasure; weaker influence of the variable that was not stored | Tables 5, S9 and S10, Section S6 |
-| `standard`, `eps`, `size`, `stored` | privacy parameter, size of the data and number of covariates | Fig. 4, Table S7 |
-| `strength` | the 15% scenario with influences on erasure that are 0, 0.5 and 1.5 times as strong | Section S7 |
-| `waves` | rounds after which all erasures together follow the 15% scenario | Fig. 4, Section S7 |
-| `waves_each`, `waves_true` | rounds that all have the reasons of the scenario; weights with the true probabilities | Figs. 5 and S2, Section S7 |
-| `recorded` | recorded departures from the RAND health insurance experiment | Table S11 |
-| `risk`, `risk_random` | trained models; the same after random erasure | Table S12, Section S8 |
-| `attack` | decisions of an informed observer | Section S1 |
-| `tradeoff.npz` | attainable deviation by the size of the protected group | Fig. 2 |
-| `facts.json` | facts about the data sets | Tables 3, B.1 and B.2 |
-| `prediction.json`, `sweeps_*.json` | predictions of Theorem 3 | Figs. 4 and S3, Section S5 |
-| `weights.json`, `waves_facts.json` | size of the weights; causes of the error after ten rounds | Sections S3 and S7 |
+| `main` | all choices of the totals in the three scenarios | Fig. 3, Tables 4 to 6, S1, S2, S7 and S8 |
+| `direct` | direct release | Tables 4 and 5, Section 5.2 |
+| `generated`, `generated_classes`, `generated_living` | synthetic and artificial records | Table 4 |
+| `unplanned`, `absent` | results that were not planned; results with the unexpected reason not planned or the reason recorded later | Tables 4 and 5 |
+| `pilot`, `shift`, `person`, `exact.json` | size and origin of the pilot sample; settings of the choice; smallest possible value of the criterion | Section 5.3, Fig. 3, Section S4 |
+| `worst`, `box` | least favourable reasons; existing method with bounded weights | Section 5.4, Section S4 |
+| `strength` | check totals and lower bound of the strength | Section 5.4, Table S12 |
+| `eps`, `size`, `parts`, `waves` | privacy parameter, size of the data, rounds of erasures | Fig. 4 |
+| `reasons`, `recorded` | single reasons and whole hospitals; recorded departures from the RAND experiment | Tables S9 and S10 |
+| `risk`, `risk_random` | trained models; the same after random erasures | Fig. 4, Table S11 |
+| `penalty_*`, `weight_*` | penalty of the weights; weight of the recorded variables in the choice of the totals | Table S13, Section S4 |
+| `attack` | decisions of an informed observer | Section S1.5 |
+| `facts.json` | facts about the data sets | Table 3 |
 
 ## Reproducing the paper
 
@@ -122,25 +108,18 @@ follow from the stored results, without access to the data:
 ```bash
 python code/tables.py tables
 python code/figures.py figures
-python code/summary.py
+python code/text_numbers.py
 ```
 
 `figures.py` uses the font Times New Roman or, if it is not installed, the font STIX that comes with matplotlib.
 
-The experiments need the data (see below) and about 40 hours of computing time in total:
+The experiments need the data (see below) and about 50 hours of computing time in total:
 
 ```bash
-python code/facts.py results/facts.json
-python code/predict.py results/prediction.json survey rand ppi albumin eicu
-python code/run_tradeoff.py results/tradeoff.npz
-python code/run_weights.py results/weights.json
-python code/waves_facts.py results/waves_facts.json
-for s in survey rand ppi albumin eicu; do
-  python code/predict_sweeps.py results/sweeps_$s.json $s
-  python code/predict_cells.py results/cells_$s.json $s
-done
+python code/exact.py results/exact.json survey rand ppi albumin eicu
 python code/jobs.py ../results > jobs.txt
 python code/batch.py jobs.txt 5          # 5 processes
+python code/facts.py results/facts.json
 ```
 
 Paths in `jobs.txt` refer to the folder `code/`. A run whose output exists is skipped, so that an interrupted batch can be
@@ -176,22 +155,18 @@ the standard errors are computed by hospital.
 | Code and result files | Paper |
 |---|---|
 | `ppi`, `albumin`, `eicu` | ICU drug data, ICU albumin data, ICU benchmark |
-| `moderate`, `strong` | 5% scenario, 15% scenario |
-| `wave`, `left` | round of erasures, erased share of a cell |
-| `planned`, `unplanned` | results that follow from the stored totals, results that need the remaining records |
+| `moderate`, `strong`, `strong and unstored` | 5% scenario, 15% scenario, stress test |
+| `unstored`, `extremes`, `groups` | a tenth of the people requests erasure for the unexpected reason, for very high or very low severity, or whole hospitals do so |
 | `original cohort`, `remaining records` | original data, no correction |
-| `noisy counts`, `finer noisy counts` | PTC with counts only, PTC with counts by severity class |
-| `single totals` | histograms of all variables |
-| `PTC after repair` | PTC after the check totals were added |
-| `PTC without penalty` | PTC that reproduces all totals exactly |
-| `PTC without misfit term` | PTC without the correction term |
-| `distance` | deviation from the original result in standard errors of this result |
-| `rel` | relative error |
-| `unstored`, `extremes`, `groups` | erasure depends on a variable that was not stored, on very high or very low severity, or concerns whole hospitals |
-
-Methods whose names end in `(Laplace)` use Laplace noise with the same ε and δ = 0; all others use normal noise. Names that
-end in `of the living` stand for records that were generated for the survivors only and joined with the real records of
-the dead.
+| `covariate weights` | covariate totals without outcome |
+| `counts only` | private counts |
+| `counts with severity classes` | counts by severity class |
+| `planned results only` | PTC without the totals of the recorded variables |
+| `pilot`, `share`, `L`, `general` | people in the pilot sample, expected share of erased records, factor L (`strength` in `run_strength.py`), weight of the recorded variables |
+| `penalty` | multiple of the variance of the noise that is used as penalty of the weights |
+| `bound`, `best` | criterion of Theorem 2 in standard errors of the original results |
+| `waves` | rounds of erasures |
+| `direct release (…)` | the versions of the direct release |
 
 ## License
 

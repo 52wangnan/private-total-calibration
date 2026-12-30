@@ -19,12 +19,14 @@ def effect(t, y, w, g=None):
     return m1-m0, N*(g*t*(y-m1)/A-g*(1-t)*(y-m0)/B)
 
 
+PENALTY = 0.  # additional ridge penalty of all regressions, used in the pilot sample only (choice.py)
 _recent = []  # the last fits; several analyses read different coefficients of the same model
 
 
 def logistic(X, y, w, ridge=1e-6, start=None):
     """Weighted logistic regression (X holds the intercept). Returns coefficients, one influence vector per
     record, and fitted probabilities."""
+    ridge = ridge+PENALTY
     for a, b, c, r, fit in _recent:
         if a is X and b is y and c is w and r == ridge:
             return fit
@@ -102,7 +104,8 @@ def poisson(X, y, w):
         g = X.T@(w*(m-y))/N
         B = X*np.sqrt(w*m/N)[:, None]
         H = B.T@B
-        H.flat[::p+1] += 1e-10
+        H.flat[::p+1] += 1e-10+PENALTY
+        g = g+PENALTY*b*(np.arange(p) > 0)
         s = np.linalg.solve(H, g)
         k = min(1., 2/max(1e-12, np.abs(X@s).max()))
         b = b-k*s

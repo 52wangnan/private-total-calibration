@@ -31,9 +31,11 @@ RULES = {"moderate": lambda o, t, x, u, v: ln(1.6)*o+ln(1.6)*t+.3*x,            
          "outcome and severity": lambda o, t, x, u, v: ln(3)*o+.5*x+.5*o*x,
          "outcome and two covariates": lambda o, t, x, u, v: ln(3)*o+.5*x+.5*o*x+.5*v+.5*o*v,
          "extremes": lambda o, t, x, u, v: ln(6)*(np.abs(order(x)-.5) > .3),
-         "unstored": lambda o, t, x, u, v: ln(3)*u*o+ln(2)*u}
+         "unstored": lambda o, t, x, u, v: ln(3)*u*o+ln(2)*u,
+         "strong and unstored": lambda o, t, x, u, v: ln(3)*o+ln(2)*t+ln(2)*o*t+.5*x+.5*o*x+ln(3)*u*o+ln(2)*u}
 
 
+# the 15% scenario with an additional reason that was not expected
 def scaled(s, alive, share):
     lo, hi = -25., 25.
     for _ in range(60):
